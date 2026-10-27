@@ -48,13 +48,21 @@ LOWER_PP_FILES := $(patsubst %.X90,%.x90,$(patsubst %.F90,%.f90,$(PP_FILES)))
 
 pre_process: $(LOWER_PP_FILES)
 
-ifeq ("$(FORTRAN_COMPILER)", "nvfortran")
+FPPFLAGS += -P
+
+# nvfortran as preprocessor needs different options
+PREPROCESSOR = $(firstword $(subst -, ,$(notdir $(FPP))))
+
+# Debug output
+$(info FC $(FC) PREPROCESSOR $(PREPROCESSOR) FPP $(FPP) FPPFLAGS $(FPPFLAGS))
+
+ifeq ("$(PREPROCESSOR)", "nvfortran")
 %.x90: /%.X90
-	$(call MESSAGE,Preprocessing, $<
+	$(call MESSAGE,Preprocessing, $<)
 	$Q$(FPP) $(FPPFLAGS) $(MACRO_ARGS) -o $@ $<
 	$Qrm $<
 %.f90: %.F90
-	$(call MESSAGE,Preprocessing, $<
+	$(call MESSAGE,Preprocessing, $<)
 	$Q$(FPP) $(FPPFLAGS) $(MACRO_ARGS) -o $@ $<
 	$Qrm $<
 else
