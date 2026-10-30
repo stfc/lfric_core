@@ -67,3 +67,16 @@ endif
 # as though the compiler had done so (see fortran.mk).
 #
 FPP_COMPILER_MACROS = -D__NVCOMPILER
+PREPROCESSOR = $(firstword $(subst -, ,$(notdir $(FPP))))
+ifeq ("$(PREPROCESSOR)", "nvfortran")
+	# Using -P with nvfortran as preprocessor results
+	# that the output file is written in the current directory, NOT to the
+	# output directory specified with -o (and not even to stdout even if no
+	# -o is specified). In this case, the preprocessing step will pipe the
+	# output through grep to remove preprocessor lines. Therefore, no -P in
+	# this case:
+	FPPFLAGS =
+else
+	# E.g. using cpp as preprocessor, which needs -P
+	FPPFLAGS = -P
+endif
