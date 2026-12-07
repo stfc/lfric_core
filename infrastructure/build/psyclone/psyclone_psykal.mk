@@ -48,8 +48,9 @@ ALGORITHM_f_FILES := $(patsubst %.x90, \
 
 PSYCLONE_CONFIG_FILE ?= $(CORE_ROOT_DIR)/etc/psyclone.cfg
 PSYCLONE_CONTROL_FILE ?= $(LFRIC_BUILD)/psyclone/psyclone_control-lfric.yaml
-
+PSY_CONTROL_SEARCH_PATH ?= $(PROJECT_DIR)/optimisation/$(PSYCLONE_TRANSFORMATION)
 .PHONY: psyclone
+
 psyclone:
 	$QPYTHONPATH=$(LFRIC_BUILD)/psyclone:$(APPS_ROOT_DIR)/interfaces/build:$$PYTHONPATH \
 	run_psyclone.py  \
@@ -57,11 +58,11 @@ psyclone:
 		-d $(WORKING_DIR)    \
 		--psyclone-options "$(PSYCLONE_PSYKAL_EXTRAS) --config $(PSYCLONE_CONFIG_FILE)"  \
 		--output $(WORKING_DIR)  \
-		--input $(WORKING_DIR)   \
-		--optimisation optimisation \
+		--input $(WORKING_DIR)  \
+		--search-path $(PSY_CONTROL_SEARCH_PATH) \
 		$(PSYCLONE_CONTROL_FILE)
+# psyclone: $(ALGORITHM_f_FILES)
 
-#	$(ALGORITHM_f_FILES)
 
 include $(LFRIC_BUILD)/lfric.mk
 include $(LFRIC_BUILD)/fortran.mk
