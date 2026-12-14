@@ -24,41 +24,16 @@ header_files = $(addprefix $(WORKING)/,$(filter %.h, $(candidate_files)))
 files-to-extract: $(addprefix $(WORKING_DIR)/,$(shell find $(SOURCE_DIR) \( -name '*.[XxFf]90' -o -name '*.h' \) -print | sed "s|$(SOURCE_DIR)/||")) \
                   | $(WORKING_DIR)
 
-.PRECIOUS: $(WORKING_DIR)/%.F90
-$(WORKING_DIR)/%.f90: $(SOURCE_DIR)/%.F90 | $(WORKING_DIR)
-	$(call MESSAGE,Copying source,$<)
-	$(Q)mkdir -p $(dir $@)
-	$(Q)cp $< $@
+define copy_source
+.PRECIOUS: $(WORKING_DIR)/%$(1)
+$(WORKING_DIR)/%$(1): $(SOURCE_DIR)/%$(1) | $(WORKING_DIR)
+	$$(call MESSAGE,Copying source,$$<)
+	$$(Q)mkdir -p $$(dir $$@)
+	$$(Q)cp $$< $$@
+endef
 
-.PRECIOUS: $(WORKING_DIR)/%.f90
-$(WORKING_DIR)/%.f90: $(SOURCE_DIR)/%.f90 | $(WORKING_DIR)
-	$(call MESSAGE,Copying source,$<)
-	$(Q)mkdir -p $(dir $@)
-	$(Q)cp $< $@
-
-.PRECIOUS: $(WORKING_DIR)/%.X90
-$(WORKING_DIR)/%.X90: $(SOURCE_DIR)/%.X90 | $(WORKING_DIR)
-	$(call MESSAGE,Copying source,$<)
-	$(Q)mkdir -p $(dir $@)
-	$(Q)cp $< $@
-
-.PRECIOUS: $(WORKING_DIR)/%.x90
-$(WORKING_DIR)/%.x90: $(SOURCE_DIR)/%.x90 | $(WORKING_DIR)
-	$(call MESSAGE,Copying source,$<)
-	$(Q)mkdir -p $(dir $@)
-	$(Q)cp $< $@
-
-.PRECIOUS: $(WORKING_DIR)/%.nld
-$(WORKING_DIR)/%.nld: $(SOURCE_DIR)/%.nld | $(WORKING_DIR)
-	$(call MESSAGE,Copying source,$<)
-	$(Q)mkdir -p $(dir $@)
-	$(Q)cp $< $@
-
-.PRECIOUS: $(WORKING_DIR)/%.h
-$(WORKING_DIR)/%.h: $(SOURCE_DIR)/%.h | $(WORKING_DIR)
-	$(call MESSAGE,Copying source,$<)
-	$(Q)mkdir -p $(dir $@)
-	$(Q)cp $< $@
+$(foreach extension,.F90 .f90 .X90 .x90 .nld .h,\
+  $(eval $(call copy_source,$(extension))))
 
 $(WORKING_DIR):
 	$(call MESSAGE,Creating,$@)
