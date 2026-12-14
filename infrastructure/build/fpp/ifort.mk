@@ -11,7 +11,7 @@
 # Preprocess only, writing to the file given by -o. Note that the driver's -P
 # does not suppress line markers; -Wp,-P passes that option to fpp.
 #
-FPPFLAGS += -P -Wp,-P
+FPPFLAGS += -E -P -Wp,-P
 
 # Force free-form Fortran preprocessing, even for the nonstandard .X90
 # extension. -Tf must immediately precede the input filename.
