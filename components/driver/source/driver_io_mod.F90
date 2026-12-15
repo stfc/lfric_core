@@ -249,6 +249,7 @@ contains
       ! Get the filelist in the io_context and pass it to the populating
       ! procedure which was passed to this routine.
       file_list => io_context%get_filelist()
+      call file_list%clear()
       call populate_filelist(file_list, modeldb)
     end if
 
