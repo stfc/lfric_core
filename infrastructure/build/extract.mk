@@ -17,9 +17,6 @@
 # PRE_PROCESS_MACROS: Space separated list of macro definitions in the form
 #                     NAME[=MACRO] to be passed to the compiler.
 #
-candidate_files := $(patsubst $(SOURCE_DIR)/%,%,$(shell find $(SOURCE_DIR) \( -name '*.[Ff]90' -o -name '*.h' \)))
-fortran_files = $(filter %.f90,$(candidate_files)) $(patsubst %.F90,%.f90,$(filter %.F90, $(candidate_files)))
-header_files = $(addprefix $(WORKING)/,$(filter %.h, $(candidate_files)))
 .PHONY: files-to-extract
 files-to-extract: $(addprefix $(WORKING_DIR)/,$(shell find $(SOURCE_DIR) \( -name '*.[XxFf]90' -o -name '*.h' \) -print | sed "s|$(SOURCE_DIR)/||")) \
                   | $(WORKING_DIR)
@@ -39,24 +36,5 @@ $(WORKING_DIR):
 	$(call MESSAGE,Creating,$@)
 	$(Q)mkdir -p $@
 
-# Build a set of "-I" arguments as directed...
-#
-include_args := $(addprefix -I, $(PRE_PROCESS_INCLUDE_DIRS))
-
-# Build a set of "-D" argument for any pre-processor macros
-#
-macro_args := $(addprefix -D,$(PRE_PROCESS_MACROS))
-
-.PRECIOUS: $(WORKING_DIR)/%.f90
-$(WORKING_DIR)/%.f90: $(SOURCE_DIR)/%.F90 | $(WORKING_DIR)
-	$(call MESSAGE,Preprocessing source, $<)
-	$Qmkdir -p $(dir $@)
-	$Q$(FPP) $(FPPFLAGS) $(include_args) $(macro_args) -o $@ $(FPP_INPUT_FLAGS) $<
-
-$(WORKING_DIR)/%.f90: $(WORKING_DIR)/%.F90
-	$(call MESSAGE,Preprocessing intermediate, $<)
-	$Q$(FPP) $(FPPFLAGS) $(include_args) $(macro_args) -o $@ $(FPP_INPUT_FLAGS) $<
 
 include $(LFRIC_BUILD)/lfric.mk
-include $(LFRIC_BUILD)/fortran.mk
--include $(COMPILE_OPTIONS)
